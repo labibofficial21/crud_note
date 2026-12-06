@@ -11,6 +11,27 @@ let search = document.getElementById("search");
 let editId = null;
 let searchNotes = [];
 
+// date input can be show data when clicked
+date.addEventListener("click", function () {
+	date.showPicker();
+});
+
+// function for speficic date view
+function dateView(inputDate, dateElement) {
+	let formatDate = new Date(inputDate);
+
+	dateElement.textContent = `Tanggal : ${formatDate.toLocaleString("id-ID", {
+		weekday: "long",
+		day: "2-digit",
+		month: "long",
+		year: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+		hour12: false,
+		timeZone: "Asia/Jakarta",
+	})}`;
+}
+
 // clean form
 function cleanForm() {
 	name.value = "";
@@ -61,8 +82,6 @@ submit.addEventListener("click", function (e) {
 });
 
 showData.addEventListener("click", function (e) {
-	e.preventDefault();
-
 	// tombol hapus
 	if (e.target.className === "btn-delete") {
 		let getId = e.target.dataset.id;
@@ -75,7 +94,6 @@ showData.addEventListener("click", function (e) {
 	if (e.target.className === "btn-update") {
 		// console.log("ini button update");
 		let getId = e.target.dataset.id;
-		let data = e;
 		submit.innerText = "Update";
 
 		// console.log(data);
@@ -84,27 +102,52 @@ showData.addEventListener("click", function (e) {
 });
 
 function renderData(dataList) {
-	let content = "";
+	showData.innerHTML = "";
 
 	if (dataList && dataList.length > 0) {
 		for (const item of dataList) {
-			content += `
-				<div>
-					<h3>Todo : ${item.todo}</h3>
-					<p>Explain : ${item.explaination}</p>
-					<p>Date : ${item.date}</p>
-					<p>ID : ${item.id}</p>
-					<p>Priority : ${item.priority ? item.priority : "normal"}</p>
-					<button class="btn-delete" data-id="${item.id}">Hapus Data</button>
-					<button class="btn-update" data-id="${item.id}">Ubah Data</button>
-				</div>
-				`;
+			let card = document.createElement("div");
+
+			// Title
+			let title = document.createElement("h3");
+			title.textContent = `Title : ${item.todo}`;
+
+			// Description
+			let description = document.createElement("p");
+			description.textContent = `Description : ${item.explaination} `;
+
+			// Date
+			let date = document.createElement("p");
+			dateView(item.date, date);
+
+			// Priority
+			let priority = document.createElement("p");
+			priority.textContent = `Priority : ${item.priority || "normal"}`;
+
+			// tombol delete
+			let deleteBtn = document.createElement("button");
+			deleteBtn.className = "btn-delete";
+			deleteBtn.dataset.id = item.id;
+			deleteBtn.textContent = "Delete Data";
+
+			// tombol update
+			let updateBtn = document.createElement("button");
+			updateBtn.className = "btn-update";
+			updateBtn.dataset.id = item.id;
+			updateBtn.textContent = "Update Data";
+
+			// ID
+			let id = document.createElement("p");
+			id.textContent = `ID : ${item.id}`;
+
+			// masukkan semua ke card
+			card.append(title, description, date, priority, deleteBtn, updateBtn, id);
+			showData.append(card);
 		}
 		emptyMsg.innerText = "";
 	} else {
 		emptyMsg.innerText = "Data tidak ditemukan";
 	}
-	showData.innerHTML = content;
 }
 
 async function getData() {
@@ -112,6 +155,11 @@ async function getData() {
 		emptyMsg.innerText = "Sedang mengambil data";
 
 		let data = await fetch("/getData");
+
+		if (!data.ok) {
+			throw new Error(`Server Error : ${data.status}`);
+		}
+
 		let result = await data.json();
 		// console.log(result[0]);
 
@@ -153,8 +201,6 @@ async function saveData() {
 		let result = await data.json();
 		console.log(result);
 
-		let save = "";
-
 		if (result.data) {
 			emptyMsg.innerText = "";
 			inputMsg.innerText = "";
@@ -179,9 +225,6 @@ async function deleteData(id) {
 			let data = await fetch(`/deleteData/${id}`, {
 				method: "DELETE",
 			});
-
-			let result = await data.json();
-			// console.log(result);
 
 			getData();
 		}
@@ -236,6 +279,7 @@ async function updateData(id) {
 				todo: name.value,
 				explaination: explain.value,
 				date: date.value,
+				priority: normal.checked ? normal.value : urgent.value,
 			}),
 		});
 
