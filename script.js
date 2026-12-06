@@ -1,6 +1,7 @@
 let name = document.getElementById("name");
 let explain = document.getElementById("explain");
 let date = document.getElementById("date");
+let form = document.querySelector("form");
 let submit = document.getElementById("submit");
 let showData = document.getElementById("showData");
 let emptyMsg = document.getElementById("emptyMsg");
@@ -70,7 +71,7 @@ search.addEventListener("input", (e) => {
 });
 
 // tombol save
-submit.addEventListener("click", function (e) {
+form.addEventListener("submit", function (e) {
 	e.preventDefault();
 	// console.log("clicked");
 
@@ -252,7 +253,11 @@ async function editData(id) {
 
 		name.value = resultData.todo;
 		explain.value = resultData.explaination;
+
 		date.value = resultData.date?.split("T")[0];
+
+		normal.checked = resultData.priority === "normal";
+		urgent.checked = resultData.priority === "urgent";
 	} catch (error) {
 		console.log(error);
 	}
